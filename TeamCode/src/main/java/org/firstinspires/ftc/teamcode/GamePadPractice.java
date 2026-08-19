@@ -25,6 +25,6 @@ public class GamePadPractice extends OpMode {
         telemetry.addData("a button", gamepad1.a);
         telemetry.addData("b button", gamepad1.b);
 
-        telemetry.addData("Soma gatilhos: " , somaGatilhos);
+        telemetry.addData("Soma gatilhos: ", somaGatilhos);
     }
 }
