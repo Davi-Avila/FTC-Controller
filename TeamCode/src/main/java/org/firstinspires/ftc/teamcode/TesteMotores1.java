@@ -44,6 +44,29 @@ public class TesteMotores1 extends OpMode {
     motorEsquerdo /= max;
     motorDireito /= max;
 
+    //teste D-Pad
+        if(gamepad1.dpad_down || gamepad1.dpad_up || gamepad1.dpad_left || gamepad1.dpad_right){
+            if(gamepad1.dpad_up){
+                motorEsquerdo = 1;
+                motorDireito = 1;
+            }
+            else if(gamepad1.dpad_down){
+                motorEsquerdo = -1;
+                motorDireito = -1;
+            }
+            else if(gamepad1.dpad_right){
+                motorEsquerdo = 1;
+                motorDireito = -1;
+            }
+            else if(gamepad1.dpad_left){
+                motorEsquerdo = -1;
+                motorDireito = 1;
+            }
+        }
+
+
+
+
     motorEsquerdo *= 0.8;
     motorDireito *= 0.8;
 
