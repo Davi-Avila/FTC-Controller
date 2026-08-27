@@ -33,7 +33,20 @@ public class TesteMotores1 extends OpMode {
     double motorSpeedF = -gamepad1.left_stick_y;
     double motorSpeedL = -gamepad1.left_stick_x;
 
-    motorSpeedF = Math.copySign(motorSpeedF * motorSpeedF, motorSpeedF);  //pega o valor do segundo número e copia para o primeiro número
+    if(gamepad1.dpad_up){
+        motorSpeedF = -1;
+    }
+    if(gamepad1.dpad_down){
+        motorSpeedF = 1;
+    }
+    if(gamepad1.dpad_left){
+        motorSpeedL = -1;
+    }
+    if(gamepad1.dpad_right){
+        motorSpeedL = 1;
+    }
+
+    motorSpeedF = Math.copySign(motorSpeedF * motorSpeedF, motorSpeedF);  //pega o sinal do segundo número e copia para o primeiro número
     motorSpeedL = Math.copySign(motorSpeedL * motorSpeedL, motorSpeedL);
 
     double motorEsquerdo = motorSpeedF - motorSpeedL;
@@ -45,25 +58,42 @@ public class TesteMotores1 extends OpMode {
     motorDireito /= max;
 
     //teste D-Pad
+        /*
         if(gamepad1.dpad_down || gamepad1.dpad_up || gamepad1.dpad_left || gamepad1.dpad_right){
-            if(gamepad1.dpad_up){
+            if(gamepad1.dpad_up && gamepad1.dpad_right){
+                motorEsquerdo = -1;
+                motorDireito = 0.5;
+            }
+            else if(gamepad1.dpad_up && gamepad1.dpad_left){
+                motorEsquerdo = -0.5;
+                motorDireito = 1;
+            }
+            else if(gamepad1.dpad_down && gamepad1.dpad_right){
                 motorEsquerdo = 1;
+                motorDireito = -0.5;
+            }
+            else if(gamepad1.dpad_down && gamepad1.dpad_left){
+                motorEsquerdo = 0.5;
+                motorDireito = -1;
+            }
+            else if(gamepad1.dpad_up){
+                motorEsquerdo = -1;
                 motorDireito = 1;
             }
             else if(gamepad1.dpad_down){
-                motorEsquerdo = -1;
-                motorDireito = -1;
-            }
-            else if(gamepad1.dpad_right){
                 motorEsquerdo = 1;
                 motorDireito = -1;
             }
-            else if(gamepad1.dpad_left){
+            else if(gamepad1.dpad_right){
                 motorEsquerdo = -1;
+                motorDireito = -1;
+            }
+            else if(gamepad1.dpad_left){
+                motorEsquerdo = 1;
                 motorDireito = 1;
             }
         }
-
+    */
 
 
 
