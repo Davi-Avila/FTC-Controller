@@ -88,11 +88,6 @@ public class Principal extends OpMode {
 
 
         //intake
-        if (gamepad1.a) {
-            motorI.setMotorSpeed(1);
-        } else {
-            motorI.setMotorSpeed(0);
-        }
         if (gamepad1.b) {
             motorI.setMotorSpeed(-1);
         } else {
