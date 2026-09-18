@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.mecanismos.MotorDireito;
 import org.firstinspires.ftc.teamcode.mecanismos.MotorEsquerdo;
@@ -19,6 +21,7 @@ public class Principal extends OpMode {
     MotorEsquerdo motorE = new MotorEsquerdo();
     MotorIntake motorI = new MotorIntake();
     MotorShooter motorS = new MotorShooter();
+    private CRServo servoS = null;
 
     @Override
     public void init() {
@@ -28,6 +31,11 @@ public class Principal extends OpMode {
         motorS.init(hardwareMap);
         servoD.init(hardwareMap);
         servoE.init(hardwareMap);
+        servoS = hardwareMap.get(CRServo.class, "servoShooter");
+
+        servoS.setPower(0);
+        servoS.setDirection(DcMotorSimple.Direction.REVERSE);
+
     }
 
     @Override
@@ -93,17 +101,19 @@ public class Principal extends OpMode {
 
         //shooter
         if (gamepad1.x) {
-            motorS.setMotorSpeed(1);
+            motorS.setMotorSpeed(-0.80);
+            servoS.setPower(1);
         } else {
             motorS.setMotorSpeed(0);
+            servoS.setPower(0);
         }
 
 
         telemetry.addData("Rotações Motor Direito: ", motorD.getMotorRevs());
         telemetry.addData("Rotações Motor Esquerdo: ", motorE.getMotorRevs());
 
-        telemetry.addData("Y - ", motorSpeedF);
-        telemetry.addData("X - ", motorSpeedL);
+        //telemetry.addData("Y - ", motorSpeedF);
+        //telemetry.addData("X - ", motorSpeedL);
 
         telemetry.addData("Velocidade Motor Direito: ", motorD);
         telemetry.addData("Velocidade Motor Esquerdo: ", motorE);
