@@ -1,9 +1,14 @@
 package org.firstinspires.ftc.teamcode;
 
+import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
+
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.mecanismos.MotorDireito;
 import org.firstinspires.ftc.teamcode.mecanismos.MotorEsquerdo;
@@ -15,34 +20,71 @@ import org.firstinspires.ftc.teamcode.mecanismos.ServoEsquerdo;
 @TeleOp
 public class Principal extends OpMode {
 
-    ServoDireito servoD = new ServoDireito();
-    ServoEsquerdo servoE = new ServoEsquerdo();
-    MotorDireito motorD = new MotorDireito();
-    MotorEsquerdo motorE = new MotorEsquerdo();
-    MotorIntake motorI = new MotorIntake();
-    MotorShooter motorS = new MotorShooter();
-    private CRServo servoS = null;
+    private DcMotor leftDrive = null;
+    private DcMotor rightDrive = null;
+    private DcMotorEx launcher = null;
+    private DcMotor intake = null;
+    private CRServo leftIntakeServo = null;
+    private CRServo rightIntakeServo = null;
+    private CRServo windmillServo = null;
+
+    public final int LAUNCHER_TARGET_VELOCITY = 1250;
+    public final int LAUNCHER_MIN_VELOCITY = 1200;
+
+    double leftPower;
+    double rightPower;
+
+    // Create a variable to set to the intake.
+    double intakePower;
 
     @Override
     public void init() {
-        motorD.init(hardwareMap);
-        motorE.init(hardwareMap);
-        motorI.init(hardwareMap);
-        motorS.init(hardwareMap);
-        servoD.init(hardwareMap);
-        servoE.init(hardwareMap);
-        servoS = hardwareMap.get(CRServo.class, "servoShooter");
+        leftDrive = hardwareMap.get(DcMotor.class, "motorEsquerdo");
+        rightDrive = hardwareMap.get(DcMotor.class, "motorDireito");
+        intake = hardwareMap.get(DcMotor.class, "motorIntake");
+        launcher = hardwareMap.get(DcMotorEx.class, "motorShooter");
+        windmillServo = hardwareMap.get(CRServo.class, "servoShooter");
+        leftIntakeServo = hardwareMap.get(CRServo.class, "servoEsquerdo");
+        rightIntakeServo = hardwareMap.get(CRServo.class, "servoDireito");
 
-        servoS.setPower(0);
-        servoS.setDirection(DcMotorSimple.Direction.REVERSE);
+        leftDrive.setDirection(DcMotor.Direction.FORWARD);
+        rightDrive.setDirection(DcMotor.Direction.REVERSE);
+
+        /*
+         * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
+         * slow down much faster when it is coasting. This creates a much more controllable
+         * drivetrain. As the robot stops much quicker.
+         */
+        leftDrive.setZeroPowerBehavior(BRAKE);
+        rightDrive.setZeroPowerBehavior(BRAKE);
+        intake.setZeroPowerBehavior(BRAKE);
+
+        launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
+
+        /*
+         * set Feeders to an initial value to initialize the servo controller
+         */
+        leftIntakeServo.setPower(0);
+        rightIntakeServo.setPower(0);
+        windmillServo.setPower(0);
+
+        /*
+         * Much like our drivetrain motors, we set the right intake servo to reverse so that both
+         * servos work to pull elements into the intake.
+         */
+        rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
+
+
 
     }
 
     @Override
     public void loop() {
 
-        double motorSpeedF = -gamepad1.left_stick_y;
-        double motorSpeedL = -gamepad1.left_stick_x;
+        double motorSpeedF = -gamepad1.left_stick_x;
+        double motorSpeedL = gamepad1.left_stick_y;
 
         if (gamepad1.dpad_up) {
             motorSpeedF = 1;
@@ -73,37 +115,37 @@ public class Principal extends OpMode {
         motorEsquerdo *= 0.8;
         motorDireito *= 0.8;
 
-        motorE.setMotorSpeed(motorEsquerdo);
-        motorD.setMotorSpeed(motorDireito);
+        leftDrive.setPower(motorEsquerdo);
+        rightDrive.setPower(motorDireito);
 
 
         //mover servos
         if (gamepad1.y) {
-            servoD.setServoPos(1);
-            servoE.setServoPos(0);
+            rightIntakeServo.setPower(1);
+            leftIntakeServo.setPower(1);
         } else {
-            servoD.setServoPos(0);
-            servoE.setServoPos(1);
+            rightIntakeServo.setPower(0);
+            leftIntakeServo.setPower(0);
         }
 
 
         //intake
         if (gamepad1.b) {
-            motorI.setMotorSpeed(-1);
+            intake.setPower(-1);
         } else {
-            motorI.setMotorSpeed(0);
+            intake.setPower(0);
         }
 
         //shooter
         if (gamepad1.x) {
-            motorS.setMotorSpeed(-0.80);
-            servoS.setPower(1);
+            launcher.setPower(-0.80);
+            windmillServo.setPower(1);
         } else {
-            motorS.setMotorSpeed(0);
-            servoS.setPower(0);
+            launcher.setPower(0);
+            windmillServo.setPower(0);
         }
 
-
+        /*
         telemetry.addData("Rotações Motor Direito: ", motorD.getMotorRevs());
         telemetry.addData("Rotações Motor Esquerdo: ", motorE.getMotorRevs());
 
@@ -118,5 +160,7 @@ public class Principal extends OpMode {
 
         telemetry.addData("A - ", gamepad1.a);
         telemetry.addData("B - ", gamepad1.b);
+
+         */
     }
 }
