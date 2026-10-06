@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -24,7 +26,7 @@ import java.util.List;
 @TeleOp(name = "OpenCV Testing", group = "Teste")
 public class openCV extends LinearOpMode {
 
-    private static final String NOME_DA_CAMERA = "SixSevenNumPeidas 1";
+    private static final String NOME_DA_CAMERA = "Webcam 1";
 
     private static final int CAMERA_WIDTH = 640;
     private static final int CAMERA_HEIGHT = 360;
@@ -46,6 +48,9 @@ public class openCV extends LinearOpMode {
     public void runOpMode() {
 
         initOpenCV();
+
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        FtcDashboard.getInstance().startCameraStream(camera, 30);
 
         telemetry.addLine("Camera iniciada. Aponte para o objeto e aperte PLAY.");
         telemetry.update();
