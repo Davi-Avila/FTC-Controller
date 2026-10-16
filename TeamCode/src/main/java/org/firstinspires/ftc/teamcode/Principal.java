@@ -145,7 +145,7 @@ public class Principal extends OpMode {
             windmillServo.setPower(0);
         }
 
-        /*
+
         telemetry.addData("Rotações Motor Direito: ", motorD.getMotorRevs());
         telemetry.addData("Rotações Motor Esquerdo: ", motorE.getMotorRevs());
 
