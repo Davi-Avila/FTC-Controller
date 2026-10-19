@@ -29,7 +29,7 @@ public class openCV extends LinearOpMode {
     private static final String NOME_DA_CAMERA = "Webcam 1";
 
     private static final int CAMERA_WIDTH = 640;
-    private static final int CAMERA_HEIGHT = 360;
+    private static final int CAMERA_HEIGHT = 480;
 
     public static final double objectWidthInRealWorldUnits = 3.75;
     public static final double focalLength = 728;
