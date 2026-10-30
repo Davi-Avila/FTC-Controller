@@ -164,7 +164,7 @@ public class CodigoClaude extends OpMode {
         }
 
         //intake
-        if (gamepad1.b) {
+        if (gamepad1.left_trigger >= 0.5) {
             intake.setPower(-1);
         } else {
             intake.setPower(0);
@@ -178,7 +178,7 @@ public class CodigoClaude extends OpMode {
         // ativa o controle em malha fechada, que ajusta a potência sozinho para manter a
         // velocidade alvo mesmo quando a carga muda (ex: ao disparar um elemento) — bem mais
         // estável do que aplicar uma potência fixa de -0.80.
-        if (gamepad1.x) {
+        if (gamepad1.right_trigger >= 0.5) {
             launcher.setVelocity(1500);
         } else {
             launcher.setVelocity(0);
@@ -190,7 +190,7 @@ public class CodigoClaude extends OpMode {
 
         // O windmill só liga quando X está pressionado E o launcher já girando rápido o
         // suficiente - evita alimentar o elemento antes do motor estar pronto para lançar.
-        if (gamepad1.x && launcherPronto) {
+        if (gamepad1.right_trigger >= 0.5 && launcherPronto) {
             windmillServo.setPower(1);
         } else {
             windmillServo.setPower(0);
