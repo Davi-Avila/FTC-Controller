@@ -8,10 +8,9 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 @TeleOp
-public class CodigoClaude extends OpMode {
+public class TeleOpPrincipal extends OpMode {
 
     private DcMotor leftDrive = null;
     private DcMotor rightDrive = null;
@@ -165,7 +164,7 @@ public class CodigoClaude extends OpMode {
 
         //intake
         if (gamepad1.left_trigger >= 0.5) {
-            intake.setPower(-1);
+            intake.setPower(1);
         } else {
             intake.setPower(0);
         }
@@ -200,10 +199,9 @@ public class CodigoClaude extends OpMode {
         telemetry.addData("Turn", turn);
         telemetry.addData("Left Power", leftPower);
         telemetry.addData("Right Power", rightPower);
+        telemetry.addData("Velocidade Intake", intake.getPower());
         telemetry.addData("Velocidade do launcher", launcher.getVelocity());
-        telemetry.addData("Alvo", LAUNCHER_DIRECTION_SIGN * LAUNCHER_TARGET_VELOCITY);
         telemetry.addData("Launcher pronto?", launcherPronto);
         telemetry.addData("Potencia de saida do launcher", launcher.getPower());
-        telemetry.addData("PIDF atual", launcher.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER));
     }
 }
