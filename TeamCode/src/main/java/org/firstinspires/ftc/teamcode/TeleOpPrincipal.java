@@ -12,13 +12,14 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 @TeleOp
 public class TeleOpPrincipal extends OpMode {
 
+    private final VisaoAlvo visao = new VisaoAlvo();
     private DcMotor leftDrive = null;
     private DcMotor rightDrive = null;
     private DcMotorEx launcher = null;
     private DcMotor intake = null;
-    private CRServo leftIntakeServo = null;
-    private CRServo rightIntakeServo = null;
-    private CRServo windmillServo = null;
+    //private CRServo leftIntakeServo = null;
+    //private CRServo rightIntakeServo = null;
+    //private CRServo windmillServo = null;
 
     public final int LAUNCHER_TARGET_VELOCITY = 1250;
     public final int LAUNCHER_MIN_VELOCITY = 1200;
@@ -30,7 +31,6 @@ public class TeleOpPrincipal extends OpMode {
     // Agora corrigimos isso com launcher.setDirection(REVERSE) no init() (em vez de potência
     // negativa), que deixa o sinal do encoder e o sinal da potência consistentes entre si -
     // por isso usamos velocidade POSITIVA aqui.
-    final double LAUNCHER_DIRECTION_SIGN = 1;
 
     // Potência final enviada a cada motor de tração
     double leftPower;
@@ -42,30 +42,42 @@ public class TeleOpPrincipal extends OpMode {
     // Limite de velocidade máxima do drivetrain (0.0 a 1.0)
     final double SPEED_LIMIT = 0.8;
 
+
+
+    // MEÇA os seus valores: para cada distância, a velocidade que acerta o alvo
+    static final double[] DIST = {0.8, 1.2, 1.6, 2.0};      // metros
+    static final double[] VEL  = {1100, 1250, 1400, 1550};  // ticks/s (valores de exemplo)
+
+    double velocidadeAlvo = LAUNCHER_TARGET_VELOCITY;       // usada se nunca viu o alvo
+
+    double velocidadePara(double d) {
+        if (d <= DIST[0]) return VEL[0];
+        for (int i = 1; i < DIST.length; i++) {
+            if (d <= DIST[i]) {
+                double t = (d - DIST[i - 1]) / (DIST[i] - DIST[i - 1]);
+                return VEL[i - 1] + t * (VEL[i] - VEL[i - 1]);
+            }
+        }
+        return VEL[VEL.length - 1];
+    }
+
+
     @Override
     public void init() {
         leftDrive = hardwareMap.get(DcMotor.class, "motorEsquerdo");
         rightDrive = hardwareMap.get(DcMotor.class, "motorDireito");
         intake = hardwareMap.get(DcMotor.class, "motorIntake");
         launcher = hardwareMap.get(DcMotorEx.class, "motorShooter");
-        // Gira na mesma direção física que antes (era setPower(-0.80)), mas agora via
-        // Direction, para manter o sinal do encoder consistente com o sinal de potência -
-        // isso é o que corrige o controle de velocidade em malha fechada.
-        //qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqi8launcher.setDirection(DcMotorSimple.Direction.REVERSE);
-        windmillServo = hardwareMap.get(CRServo.class, "servoShooter");
-        leftIntakeServo = hardwareMap.get(CRServo.class, "servoEsquerdo");
-        rightIntakeServo = hardwareMap.get(CRServo.class, "servoDireito");
 
-        // IMPORTANTE: nos testes, direções OPOSTAS (FORWARD/REVERSE) faziam o robô girar
-        // ao mandar comando de "andar reto" e andar reto ao mandar comando de "girar" —
-        // ou seja, esse chassi precisa das duas rodas na MESMA direção.
-        //
-        // Se depois de testar o robô ainda andar para trás quando você empurra o stick pra
-        // frente, NÃO mude estas duas linhas — em vez disso, troque o sinal de "drive" lá no
-        // loop() (procure o comentário "TROQUE AQUI SE FOR NECESSÁRIO").
-        //
-        // Se, em vez disso, o giro estiver invertido (turn para a direita gira pra esquerda),
-        // troque as DUAS linhas abaixo para REVERSE (as duas, não uma só).
+        visao.init(hardwareMap);
+
+
+
+        //windmillServo = hardwareMap.get(CRServo.class, "servoShooter");
+        //leftIntakeServo = hardwareMap.get(CRServo.class, "servoEsquerdo");
+        //rightIntakeServo = hardwareMap.get(CRServo.class, "servoDireito");
+
+
         leftDrive.setDirection(DcMotor.Direction.FORWARD);
         rightDrive.setDirection(DcMotor.Direction.FORWARD);
 
@@ -80,30 +92,20 @@ public class TeleOpPrincipal extends OpMode {
 
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        // Os coeficientes abaixo (copiados de outro exemplo) estavam fazendo o launcher
-        // acelerar até o máximo em vez de estabilizar em LAUNCHER_TARGET_VELOCITY - sinal de
-        // que não são os valores certos para este motor/encoder. Comentei o override para
-        // usar o PIDF padrão que o hub já calcula para o motor configurado no Driver Hub.
-        // Veja a telemetria "PIDF atual" no loop() para saber quais valores estão em uso;
-        // se ainda não segurar bem em 1250, ajuste a partir desses valores (comece só
-        // mudando o F, depois o P, deixando I e D em 0 por enquanto).
-        // launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
 
-        /*
-         * set Feeders to an initial value to initialize the servo controller
-         */
-        leftIntakeServo.setPower(0);
-        rightIntakeServo.setPower(0);
-        windmillServo.setPower(0);
+        //leftIntakeServo.setPower(0);
+        //rightIntakeServo.setPower(0);
+        //windmillServo.setPower(0);
 
         /*
          * Much like our drivetrain motors, we set the right intake servo to reverse so that both
          * servos work to pull elements into the intake.
          */
-        rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
+        //rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
+        launcher.setDirection(DcMotorSimple.Direction.REVERSE);
 
         // Direção do windmill já confirmada como correta - não alterar.
-        windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
+        //windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
     }
 
     @Override
@@ -151,16 +153,6 @@ public class TeleOpPrincipal extends OpMode {
         rightDrive.setPower(rightPower);
 
 
-        // ================= INTAKE =================
-
-        //mover servos
-        if (gamepad1.y) {
-            rightIntakeServo.setPower(1);
-            leftIntakeServo.setPower(1);
-        } else {
-            rightIntakeServo.setPower(0);
-            leftIntakeServo.setPower(0);
-        }
 
         //intake
         if (gamepad1.left_trigger >= 0.5) {
@@ -170,30 +162,21 @@ public class TeleOpPrincipal extends OpMode {
         }
 
 
-        // ================= LAUNCHER / WINDMILL =================
+        double dist = visao.getDistancia();
+        if (dist > 0) {
+            velocidadeAlvo = velocidadePara(dist);   // se perder o alvo, mantém o último valor
+        }
 
-        // Usamos setVelocity() em vez de setPower(): como o launcher está em
-        // RUN_USING_ENCODER com os coeficientes PIDF já configurados no init(), setVelocity()
-        // ativa o controle em malha fechada, que ajusta a potência sozinho para manter a
-        // velocidade alvo mesmo quando a carga muda (ex: ao disparar um elemento) — bem mais
-        // estável do que aplicar uma potência fixa de -0.80.
         if (gamepad1.right_trigger >= 0.5) {
-            launcher.setVelocity(1500);
+            launcher.setVelocity(velocidadeAlvo);
         } else {
             launcher.setVelocity(0);
         }
 
-        // Com Direction.REVERSE já aplicado no motor, getVelocity() deve vir positivo e
-        // consistente com o alvo. Mantemos o Math.abs() só por segurança.
-        boolean launcherPronto = Math.abs(launcher.getVelocity()) >= LAUNCHER_MIN_VELOCITY;
+        // pronto = velocidade real perto do alvo (e não mais um limite fixo de 1200)
+        boolean launcherPronto = Math.abs(launcher.getVelocity() - velocidadeAlvo) <= 50;
 
-        // O windmill só liga quando X está pressionado E o launcher já girando rápido o
-        // suficiente - evita alimentar o elemento antes do motor estar pronto para lançar.
-        if (gamepad1.right_trigger >= 0.5 && launcherPronto) {
-            windmillServo.setPower(1);
-        } else {
-            windmillServo.setPower(0);
-        }
+
 
         telemetry.addData("Drive", drive);
         telemetry.addData("Turn", turn);
@@ -203,5 +186,14 @@ public class TeleOpPrincipal extends OpMode {
         telemetry.addData("Velocidade do launcher", launcher.getVelocity());
         telemetry.addData("Launcher pronto?", launcherPronto);
         telemetry.addData("Potencia de saida do launcher", launcher.getPower());
+        telemetry.addData("Distância (m)", visao.getDistancia());
+        telemetry.addData("Ângulo (graus)", visao.getAngulo());
+        telemetry.addData("Velocidade alvo", velocidadeAlvo);
+
+    }
+
+    @Override
+    public void stop() {
+        visao.close();
     }
 }
